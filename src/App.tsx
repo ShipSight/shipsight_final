@@ -11,6 +11,13 @@ import NotFound from "./pages/NotFound";
 import { Login } from "./pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import Landing from "@/pages/Landing";
+import Pricing from "@/pages/Pricing";
+import About from "@/pages/About";
+import Contact from "@/pages/Contact";
+import Terms from "@/pages/legal/Terms";
+import Privacy from "@/pages/legal/Privacy";
+import Refund from "@/pages/legal/Refund";
+import Delivery from "@/pages/legal/Delivery";
 
 const queryClient = new QueryClient();
 
@@ -132,6 +139,13 @@ const App = () => {
                 <Route path="/vms" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Login onLogin={handleLogin} />} />
                 <Route path="/rec" element={isAuthenticated ? <Index onLogout={handleLogout} /> : <Navigate to={authRedirect} replace />} />
                 <Route path="/dashboard" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Navigate to={authRedirect} replace />} />
+                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/refund-policy" element={<Refund />} />
+                <Route path="/delivery-policy" element={<Delivery />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             );

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { SiteFooter } from "@/components/SiteShell";
 import logoUrl from "../../logo.png";
 import {
   QrCode,
@@ -120,6 +121,8 @@ const Landing = () => {
               <a href="#features" className="hover:text-foreground transition-colors">Features</a>
               <a href="#how" className="hover:text-foreground transition-colors">How it works</a>
               <a href="#usecases" className="hover:text-foreground transition-colors">Use cases</a>
+              <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
+              <Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link>
             </div>
             <Button variant="glass-white" className="h-11 px-6 gap-2" onClick={handleGoToVms}>
               Go to VMS <ArrowRight className="w-4 h-4" />
@@ -328,22 +331,7 @@ const Landing = () => {
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="border-t border-[var(--glass-border)] bg-[var(--glass-light)] backdrop-blur-2xl">
-          <div className="container mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <img src={logoUrl} alt="ShipSight Logo" className="w-7 h-7 object-contain" />
-              <span className="text-sm text-muted-foreground">
-                ShipSight — one platform for all your shipments
-              </span>
-            </div>
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-              <a href="#how" className="hover:text-foreground transition-colors">How it works</a>
-              <button onClick={handleGoToVms} className="hover:text-foreground transition-colors">Sign in</button>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     </div>
   );
