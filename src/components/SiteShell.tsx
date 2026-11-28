@@ -104,7 +104,7 @@ export const SiteFooter = () => (
         </nav>
       </div>
       <div className="mt-8 pt-6 border-t border-[var(--glass-border)] text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {COMPANY.operator}. All rights reserved.
+        © {new Date().getFullYear()} {COMPANY.operator}. All rights reserved. Subject to Amritsar jurisdiction.
       </div>
     </div>
   </footer>

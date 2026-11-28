@@ -156,8 +156,8 @@ const Terms = () => (
         body: (
           <p>
             These Terms are governed by the laws of India. Any dispute will first be raised with us at{" "}
-            {COMPANY.supportEmail} so we can try to resolve it informally. If it is not resolved within 30 days, the
-            courts in India will have exclusive jurisdiction.
+            {COMPANY.supportEmail} so we can try to resolve it informally. If it is not resolved within 30 days, it
+            will be subject to the exclusive jurisdiction of the courts at Amritsar, Punjab, India.
           </p>
         ),
       },
