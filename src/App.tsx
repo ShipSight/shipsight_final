@@ -28,8 +28,9 @@ const App = () => {
 
   // Check for existing authentication on app load - automatically logout on reload
   useEffect(() => {
-    // Always start logged out on page reload/refresh
+    // Always start logged out on page reload/refresh (also clears the server session cookie)
     setIsAuthenticated(false);
+    fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) }).catch(() => {});
     localStorage.removeItem("shipsight_auth");
     // Clear any existing session lock and stored user on reload to avoid stale locks
     const userRaw = localStorage.getItem("shipsight_user");
@@ -54,6 +55,7 @@ const App = () => {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) }).catch(() => {});
     localStorage.removeItem("shipsight_auth");
     // Remove session lock for current user
     const userRaw = localStorage.getItem("shipsight_user");

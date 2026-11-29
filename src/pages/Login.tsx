@@ -3,7 +3,6 @@ import { Eye, EyeOff, Ship, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import logoUrl from "../../logo.png";
-import { verifyUserPassword } from "@/lib/utils";
 
 interface LoginProps {
   onLogin: (success: boolean) => void;
@@ -22,29 +21,31 @@ export const Login = ({ onLogin }: LoginProps) => {
     e.preventDefault();
     setIsLoading(true);
 
-    await new Promise(resolve => setTimeout(resolve, 600));
-
-    const result = await verifyUserPassword(email, password);
+    let result: { ok: boolean; user?: { email: string; username?: string; displayName?: string }; error?: string } = { ok: false };
+    try {
+      const r = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "login", id: email, password }),
+      });
+      const d = await r.json().catch(() => ({}));
+      result = r.ok && d.user ? { ok: true, user: d.user } : { ok: false, error: d.error };
+    } catch {
+      result = { ok: false, error: "network" };
+    }
     if (result.ok && result.user) {
-      // Enforce single-device login (local session lock)
-      const lockKey = `shipsight_lock_${result.user.email}`;
-      const existingLock = localStorage.getItem(lockKey);
-      if (existingLock) {
-        toast.error("This account is already logged in on another device.");
-        onLogin(false);
-        setIsLoading(false);
-        return;
-      }
-
-      // Create session lock and store current user metadata
-      const sessionId = (crypto as any)?.randomUUID ? (crypto as any).randomUUID() : `${Date.now()}-${Math.random()}`;
-      localStorage.setItem(lockKey, JSON.stringify({ sessionId, startedAt: Date.now() }));
       localStorage.setItem("shipsight_user", JSON.stringify({ email: result.user.email, username: result.user.username, displayName: result.user.displayName }));
-
       toast.success(`Welcome to ShipSight, ${result.user.displayName || result.user.username || result.user.email}!`);
       onLogin(true);
     } else {
-      toast.error("Invalid credentials. Please try again.");
+      toast.error(
+        result.error === "too_many_attempts"
+          ? "Too many attempts. Please wait 15 minutes and try again."
+          : result.error === "network"
+            ? "Could not reach the server. Check your connection."
+            : "Invalid credentials. Please try again.",
+      );
       onLogin(false);
     }
 

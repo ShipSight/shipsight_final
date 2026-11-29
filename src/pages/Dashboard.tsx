@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogOut, Camera, User, PackageCheck, PackageX, LifeBuoy, Phone, Mail, QrCode, Video, HardDrive, FileArchive, KeyRound } from "lucide-react";
 import logoUrl from "../../logo.png";
-import { changeUserPassword } from "@/lib/utils";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
@@ -17,7 +16,6 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
-  const [pwSnippet, setPwSnippet] = useState<string>("");
   const user = useMemo(() => {
     try {
       const raw = localStorage.getItem("shipsight_user");
@@ -33,32 +31,38 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
   };
 
   const submitChangePassword = async () => {
-    const email = user?.email;
-    if (!email) return;
-    if (!newPw || newPw !== confirmPw) return;
-    const ok = await changeUserPassword(email, currentPw, newPw);
-    if (ok) {
-      setPwOpen(false);
-      setCurrentPw("");
-      setNewPw("");
-      setConfirmPw("");
-      const username = user?.username ?? "";
-      const displayName = user?.displayName ?? "";
-      setPwSnippet(`{ username: "${username}", email: "${email}", password: "${newPw}", displayName: "${displayName}" },`);
-      try {
-        const r = await fetch("/api/change-password", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, username, displayName, oldPassword: currentPw, newPassword: newPw }),
-        });
-        if (r.ok) {
-          toast.success("Server password updated");
-        } else {
-          toast.warning("Local Password Changed");
-        }
-      } catch {
-        toast.warning("Server update failed");
+    if (!user?.email) return;
+    if (newPw.length < 8) {
+      toast.error("New password must be at least 8 characters.");
+      return;
+    }
+    if (newPw !== confirmPw) {
+      toast.error("New passwords do not match.");
+      return;
+    }
+    try {
+      const r = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ action: "change-password", oldPassword: currentPw, newPassword: newPw }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) {
+        setPwOpen(false);
+        setCurrentPw("");
+        setNewPw("");
+        setConfirmPw("");
+        toast.success("Password updated");
+      } else if (d.error === "wrong_password") {
+        toast.error("Current password is incorrect.");
+      } else if (d.error === "unauthenticated") {
+        toast.error("Your session expired. Please log in again.");
+      } else {
+        toast.error("Could not update password. Please try again.");
       }
+    } catch {
+      toast.error("Could not reach the server.");
     }
   };
 
@@ -125,16 +129,6 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
                   <KeyRound className="w-4 h-4 mr-2" /> Change Password
                 </Button>
               </div>
-              {pwSnippet && (
-                <div className="sm:col-span-2 rounded-2xl bg-[var(--glass-light)] border border-[var(--glass-border)] p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="text-xs text-muted-foreground">Code update snippet</div>
-                    <Button variant="glass-white" className="h-8 px-3 text-xs" onClick={() => navigator.clipboard.writeText(pwSnippet)}>Copy</Button>
-                  </div>
-                  <pre className="text-xs text-foreground whitespace-pre-wrap break-words">{pwSnippet}</pre>
-                  <div className="mt-2 text-xs text-muted-foreground">Paste this into <code>src/lib/utils.ts</code> inside <code>DEFAULT_USERS_PLAINTEXT</code>.</div>
-                </div>
-              )}
             </div>
             <div className="rounded-2xl bg-[var(--glass-light)] border border-[var(--glass-border)] p-6 mt-auto">
               <div className="flex items-center gap-2 mb-3">
