@@ -50,10 +50,11 @@ const Terms = () => (
           <>
             <p>
               Paid access is offered on a monthly or yearly subscription. Current plans and prices are listed on our{" "}
-              <Link to="/pricing" className="text-primary hover:underline">Pricing page</Link>. Prices are shown in US
-              dollars for reference; payments are charged in Indian Rupees (INR) at the prevailing USD to INR exchange
-              rate on the date of payment, plus applicable GST (currently 18%). The exact INR amount is shown to you
-              before you confirm payment.
+              <Link to="/pricing" className="text-primary hover:underline">Pricing page</Link>. Prices are fixed amounts
+              in Indian Rupees (INR) and include applicable GST (currently 18%). Subscriptions renew automatically through
+              a UPI AutoPay or card mandate that you approve at checkout; you pay the first period at signup and each later
+              period is charged on its renewal date until you cancel. The exact amount is shown to you before you confirm
+              payment.
             </p>
             <p>
               Payments are processed by our payment partner, Cashfree Payments. We do not see or store your full card,

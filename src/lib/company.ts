@@ -14,11 +14,16 @@ export const COMPANY = {
   supportHours: "Monday to Saturday, 10:00 AM to 6:00 PM IST",
 } as const;
 
+// Fixed INR prices. Totals include 18% GST. Must match the plans in api/subscribe.ts and in Cashfree.
 export const PRICING = {
-  currencyLabel: "USD",
-  monthlyUsd: 50,
-  yearlyUsd: 500,
+  currency: "INR",
+  monthlyBase: 4649,
+  monthlyTotal: 5486,
+  yearlyBase: 46490,
+  yearlyTotal: 54858,
   gstRate: 18,
 } as const;
 
-export const LEGAL_LAST_UPDATED = "28 November 2026";
+export const formatInr = (n: number) => `\u20b9${n.toLocaleString("en-IN")}`;
+
+export const LEGAL_LAST_UPDATED = "29 November 2026";

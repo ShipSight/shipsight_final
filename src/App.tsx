@@ -12,6 +12,7 @@ import { Login } from "./pages/Login";
 import Dashboard from "@/pages/Dashboard";
 import Landing from "@/pages/Landing";
 import Pricing from "@/pages/Pricing";
+import PaymentStatus from "@/pages/PaymentStatus";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Terms from "@/pages/legal/Terms";
@@ -140,6 +141,7 @@ const App = () => {
                 <Route path="/rec" element={isAuthenticated ? <Index onLogout={handleLogout} /> : <Navigate to={authRedirect} replace />} />
                 <Route path="/dashboard" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Navigate to={authRedirect} replace />} />
                 <Route path="/pricing" element={<Pricing />} />
+                <Route path="/payment-status" element={<PaymentStatus />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/terms" element={<Terms />} />
