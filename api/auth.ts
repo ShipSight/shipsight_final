@@ -22,6 +22,7 @@ type UserRecord = {
   salt: string;
   hash: string;
   iterations: number;
+  mustChange?: boolean; // set by an admin on new accounts: the user must pick a new password on first login
 };
 
 const COOKIE = "ss_session";
@@ -126,7 +127,12 @@ function setCookie(res: VercelResponse, value: string, maxAge: number) {
   );
 }
 
-const publicUser = (u: UserRecord) => ({ email: u.email, username: u.username, displayName: u.displayName });
+const publicUser = (u: UserRecord) => ({
+  email: u.email,
+  username: u.username,
+  displayName: u.displayName,
+  mustChange: !!u.mustChange,
+});
 
 // ---------- handler ----------
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -177,10 +183,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!safeEqual(pbkdf2(oldPassword, user.salt, user.iterations), user.hash)) {
       return res.status(401).json({ error: "wrong_password" });
     }
+    if (newPassword === oldPassword) return res.status(400).json({ error: "same_password" });
     if (!process.env.KV_REST_API_URL) return res.status(503).json({ error: "storage_not_configured" });
     const salt = crypto.randomBytes(16).toString("base64");
     const iterations = 210000;
-    const updated: UserRecord = { ...user, salt, iterations, hash: pbkdf2(newPassword, salt, iterations) };
+    const updated: UserRecord = { ...user, salt, iterations, hash: pbkdf2(newPassword, salt, iterations), mustChange: false };
     const ok = await kv(["SET", `ss:user:${user.email}`, JSON.stringify(updated)]);
     if (ok !== "OK") return res.status(502).json({ error: "storage_error" });
     return res.status(200).json({ ok: true });

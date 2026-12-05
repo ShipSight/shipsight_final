@@ -12,7 +12,6 @@ interface DashboardProps {
 
 const Dashboard = ({ onLogout }: DashboardProps) => {
   const navigate = useNavigate();
-  const [pwOpen, setPwOpen] = useState(false);
   const [currentPw, setCurrentPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
@@ -24,6 +23,13 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       return null;
     }
   }, []);
+  // New accounts must replace their starting password before using the app.
+  const [forcePw, setForcePw] = useState<boolean>(!!user?.mustChange);
+  const [pwOpen, setPwOpen] = useState<boolean>(!!user?.mustChange);
+  const handlePwOpenChange = (open: boolean) => {
+    if (!open && forcePw) return; // can't dismiss until the password is changed
+    setPwOpen(open);
+  };
 
   const handleLogoutClick = () => {
     onLogout?.();
@@ -40,6 +46,10 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       toast.error("New passwords do not match.");
       return;
     }
+    if (newPw === currentPw) {
+      toast.error("Choose a new password, different from the current one.");
+      return;
+    }
     try {
       const r = await fetch("/api/auth", {
         method: "POST",
@@ -49,11 +59,19 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok) {
+        if (forcePw) {
+          setForcePw(false);
+          try {
+            localStorage.setItem("shipsight_user", JSON.stringify({ ...user, mustChange: false }));
+          } catch {}
+        }
         setPwOpen(false);
         setCurrentPw("");
         setNewPw("");
         setConfirmPw("");
         toast.success("Password updated");
+      } else if (d.error === "same_password") {
+        toast.error("Choose a new password, different from the current one.");
       } else if (d.error === "wrong_password") {
         toast.error("Current password is incorrect.");
       } else if (d.error === "unauthenticated") {
@@ -171,17 +189,27 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
       </div>
     </div>
 
-    <Dialog open={pwOpen} onOpenChange={setPwOpen}>
-      <DialogContent className="bg-[var(--glass-medium)] backdrop-blur-2xl border border-[var(--glass-border)]">
+    <Dialog open={pwOpen} onOpenChange={handlePwOpenChange}>
+      <DialogContent
+        className={`bg-[var(--glass-medium)] backdrop-blur-2xl border border-[var(--glass-border)]${forcePw ? " [&>button]:hidden" : ""}`}
+        onEscapeKeyDown={(e) => { if (forcePw) e.preventDefault(); }}
+        onPointerDownOutside={(e) => { if (forcePw) e.preventDefault(); }}
+        onInteractOutside={(e) => { if (forcePw) e.preventDefault(); }}
+      >
         <DialogHeader>
-          <DialogTitle>Change Password</DialogTitle>
+          <DialogTitle>{forcePw ? "Set a new password" : "Change Password"}</DialogTitle>
+          {forcePw && (
+            <p className="text-sm text-muted-foreground">
+              Welcome to ShipSight. For your security, replace the password you were given before you continue.
+            </p>
+          )}
         </DialogHeader>
         <div className="space-y-3">
           <input
             type="password"
             value={currentPw}
             onChange={(e) => setCurrentPw(e.target.value)}
-            placeholder="Current password"
+            placeholder={forcePw ? "Password you were given" : "Current password"}
             className="w-full px-4 py-3 rounded-xl bg-[var(--glass-light)] border border-[var(--glass-border)]"
           />
           <input
@@ -199,7 +227,10 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
             className="w-full px-4 py-3 rounded-xl bg-[var(--glass-light)] border border-[var(--glass-border)]"
           />
         </div>
-        <DialogFooter>
+        <DialogFooter className="gap-2">
+          {forcePw && (
+            <Button variant="ghost" onClick={handleLogoutClick}>Log out</Button>
+          )}
           <Button variant="glass-white" onClick={submitChangePassword}>Save</Button>
         </DialogFooter>
       </DialogContent>

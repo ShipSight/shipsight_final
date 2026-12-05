@@ -21,7 +21,7 @@ export const Login = ({ onLogin }: LoginProps) => {
     e.preventDefault();
     setIsLoading(true);
 
-    let result: { ok: boolean; user?: { email: string; username?: string; displayName?: string }; error?: string } = { ok: false };
+    let result: { ok: boolean; user?: { email: string; username?: string; displayName?: string; mustChange?: boolean }; error?: string } = { ok: false };
     try {
       const r = await fetch("/api/auth", {
         method: "POST",
@@ -35,7 +35,7 @@ export const Login = ({ onLogin }: LoginProps) => {
       result = { ok: false, error: "network" };
     }
     if (result.ok && result.user) {
-      localStorage.setItem("shipsight_user", JSON.stringify({ email: result.user.email, username: result.user.username, displayName: result.user.displayName }));
+      localStorage.setItem("shipsight_user", JSON.stringify({ email: result.user.email, username: result.user.username, displayName: result.user.displayName, mustChange: !!result.user.mustChange }));
       toast.success(`Welcome to ShipSight, ${result.user.displayName || result.user.username || result.user.email}!`);
       onLogin(true);
     } else {
