@@ -229,7 +229,7 @@ async function remove(email: string, body: { clipId?: unknown }, cfg: { bucket: 
     const err = e as { name?: string; $metadata?: { httpStatusCode?: number } };
     const notFound = err?.name === "NoSuchKey" || err?.name === "NotFound" || err?.$metadata?.httpStatusCode === 404;
     if (!notFound) {
-      console.error("clips delete: object delete failed", e?.name);
+      console.error("clips delete: object delete failed", err?.name);
       return res.status(502).json({ error: "storage_error" });
     }
   }
