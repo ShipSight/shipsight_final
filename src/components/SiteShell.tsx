@@ -22,7 +22,8 @@ export const useGoToVms = () => {
     const isLocal =
       host === "localhost" ||
       host === "127.0.0.1" ||
-      /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host);
+      /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host) ||
+      host.endsWith(".vercel.app");
     if (isLocal) {
       navigate("/vms");
     } else {
