@@ -1,14 +1,59 @@
 import { useEffect, useRef } from "react";
-import { FileText, Info, CheckCircle2, AlertCircle } from "lucide-react";
+import { FileText, Info, CheckCircle2, AlertCircle, CloudUpload, Loader2, RotateCw } from "lucide-react";
 import { LogEntry } from "./RecordingControls";
+import { useCloudJobs, retryClipUpload, CloudJob } from "@/lib/cloudUpload";
+import { Button } from "@/components/ui/button";
 
 interface SessionLogProps {
   entries: LogEntry[];
   onDownloadLog?: () => void;
 }
 
+const CloudJobRow = ({ job }: { job: CloudJob }) => {
+  const label = job.status === "uploading" ? "Uploading" : job.status === "uploaded" ? "Uploaded" : "Failed";
+  const tone =
+    job.status === "uploaded"
+      ? "bg-[hsl(var(--success))]/15 text-[hsl(var(--success))]"
+      : job.status === "failed"
+      ? "bg-destructive/15 text-destructive"
+      : "bg-primary/15 text-primary";
+  return (
+    <div className="flex items-center gap-3 text-xs">
+      <div className="flex-shrink-0">
+        {job.status === "uploading" ? (
+          <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />
+        ) : job.status === "uploaded" ? (
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+        ) : (
+          <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="font-mono text-foreground/85 truncate">{job.orderId}</div>
+        <div className="text-muted-foreground truncate">
+          {job.mode}
+          {job.error ? ` · ${job.error}` : ""}
+        </div>
+      </div>
+      <span className={`px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${tone}`}>{label}</span>
+      {job.status === "failed" && (
+        <Button
+          variant="glass-white"
+          size="sm"
+          className="h-7 px-2 text-xs"
+          onClick={() => retryClipUpload(job.id)}
+          aria-label={`Retry upload for ${job.orderId}`}
+        >
+          <RotateCw className="w-3 h-3 mr-1" /> Retry
+        </Button>
+      )}
+    </div>
+  );
+};
+
 export const SessionLog = ({ entries, onDownloadLog }: SessionLogProps) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const cloudJobs = useCloudJobs();
   const getStatusIcon = (status: LogEntry["status"]) => {
     switch (status) {
       case "success":
@@ -60,6 +105,20 @@ export const SessionLog = ({ entries, onDownloadLog }: SessionLogProps) => {
           </button>
         )}
       </div>
+
+      {cloudJobs.length > 0 && (
+        <div className="mb-4 rounded-2xl bg-[var(--glass-light)] border border-[var(--glass-border)] p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <CloudUpload className="w-4 h-4 text-primary" />
+            <span className="text-xs font-semibold text-foreground/85">Cloud uploads</span>
+          </div>
+          <div className="space-y-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar">
+            {cloudJobs.slice(0, 20).map((job) => (
+              <CloudJobRow key={job.id} job={job} />
+            ))}
+          </div>
+        </div>
+      )}
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-2.5 pr-2 custom-scrollbar">
         {entries.length === 0 ? (

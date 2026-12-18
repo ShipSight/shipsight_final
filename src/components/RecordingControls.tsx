@@ -3,6 +3,10 @@ import { Circle, Square, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { webmToMp4 } from "@/lib/ffmpeg-transcode";
+import { enqueueClipUpload } from "@/lib/cloudUpload";
+
+// Target bitrate for MediaRecorder (WebM on Chromium, MP4 on Safari). Lower than before to keep cloud uploads small.
+const RECORDING_VIDEO_BITRATE = 3_000_000;
 
 interface RecordingControlsProps {
   barcode: string;
@@ -219,9 +223,7 @@ export const RecordingControls = forwardRef<RecordingControlsRef, RecordingContr
         });
         return false;
       }
-      const isMp4 = selected?.includes("mp4");
-      const vbr = isMp4 ? 20_000_000 : 12_000_000;
-      const options: MediaRecorderOptions = { mimeType: selected, videoBitsPerSecond: vbr };
+      const options: MediaRecorderOptions = { mimeType: selected, videoBitsPerSecond: RECORDING_VIDEO_BITRATE };
       let w = videoEl.videoWidth || 1920;
       let h = videoEl.videoHeight || 1080;
       let fps = 30;
@@ -434,6 +436,15 @@ export const RecordingControls = forwardRef<RecordingControlsRef, RecordingContr
         };
 
         const saved = await saveToFolder();
+        // Background cloud upload. Not awaited, so the next recording is never blocked.
+        // Uploads run for both the folder save and the download fallback (judgment call: the clip exists either way).
+        enqueueClipUpload({
+          orderId: currentCode,
+          mode: (subfolder ?? "forward"),
+          fileName: finalName,
+          blob,
+          contentType: ext === "mp4" ? "video/mp4" : "video/webm",
+        });
         if (!saved) {
           // Fallback: ensure user still gets the recording via browser download
           downloadBlob(blob, finalName);

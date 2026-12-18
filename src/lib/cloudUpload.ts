@@ -30,7 +30,7 @@ export const RETRY_DELAYS_MS = [2000, 8000, 30000];
 const MAX_CLIP_BYTES = 200 * 1024 * 1024;
 
 const jobs = new Map<string, CloudJob>();
-let order: string[] = [];
+const order: string[] = [];
 let snapshot: CloudJob[] = [];
 const listeners = new Set<() => void>();
 let pumping = false;
@@ -73,7 +73,9 @@ function reasonFor(e: unknown): { message: string; retryable: boolean } {
   return { message: "Network error while uploading", retryable: true };
 }
 
-async function api(body: unknown): Promise<any> {
+type ApiReply = { clipId?: string; url?: string; error?: string };
+
+async function api(body: unknown): Promise<ApiReply> {
   let res: Response;
   try {
     res = await fetch("/api/clips", {
@@ -85,7 +87,7 @@ async function api(body: unknown): Promise<any> {
   } catch {
     throw new ApiError(0, "network");
   }
-  const data = await res.json().catch(() => ({}));
+  const data: ApiReply = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, String(data?.error || "error"));
   return data;
 }
@@ -114,14 +116,20 @@ async function runOnce(job: CloudJob): Promise<void> {
     if (!put.ok) throw new ApiError(put.status >= 500 ? 503 : 502, "storage_put_failed");
     job.stage = "put-done";
   }
-  await api({ action: "complete", clipId: job.clipId });
+  try {
+    await api({ action: "complete", clipId: job.clipId });
+  } catch (e) {
+    // The pending record expired (1 hour): start over with a fresh upload on the next attempt.
+    if (e instanceof ApiError && e.code === "not_found") job.stage = "start";
+    throw e;
+  }
 }
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function process(job: CloudJob): Promise<void> {
+async function runJob(job: CloudJob): Promise<void> {
   job.status = "uploading";
   job.error = undefined;
   emit();
@@ -159,7 +167,7 @@ async function pump() {
     while (queue.length > 0) {
       const id = queue.shift()!;
       const job = jobs.get(id);
-      if (job && job.status !== "uploaded") await process(job);
+      if (job && job.status !== "uploaded") await runJob(job);
     }
   } finally {
     pumping = false;
