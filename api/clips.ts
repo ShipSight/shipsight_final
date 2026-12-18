@@ -7,6 +7,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 //
 // POST /api/clips {action:"upload-url", orderId, mode, contentType, size} -> {clipId, url} (presigned PUT, 15 min)
 // POST /api/clips {action:"complete", clipId}                              -> record (after the PUT succeeded)
+// POST /api/clips {action:"delete", clipId}                                -> {ok:true} (removes object, index entries and record)
 // GET  /api/clips?q=<orderId>&limit=50                                     -> {clips:[...]} newest first
 // GET  /api/clips?play=<clipId>[&download=1]                               -> {url} (presigned GET, 15 min)
 // GET  /api/clips?health=1                                                 -> {ok, error?}
