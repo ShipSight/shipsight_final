@@ -2,6 +2,20 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    { "source": "/vms", "has": [{ "type": "host", "value": "shipsight.in" }], "destination": "https://vms.shipsight.in/", "permanent": true },
+    { "source": "/vms/:path*", "has": [{ "type": "host", "value": "shipsight.in" }], "destination": "https://vms.shipsight.in/vms/:path*", "permanent": true },
+    { "source": "/rec", "has": [{ "type": "host", "value": "shipsight.in" }], "destination": "https://vms.shipsight.in/rec", "permanent": true },
+    { "source": "/rec/:path*", "has": [{ "type": "host", "value": "shipsight.in" }], "destination": "https://vms.shipsight.in/rec/:path*", "permanent": true },
+    { "source": "/clips", "has": [{ "type": "host", "value": "shipsight.in" }], "destination": "https://vms.shipsight.in/clips", "permanent": true },
+    { "source": "/clips/:path*", "has": [{ "type": "host", "value": "shipsight.in" }], "destination": "https://vms.shipsight.in/clips/:path*", "permanent": true },
+    { "source": "/vms", "has": [{ "type": "host", "value": "www.shipsight.in" }], "destination": "https://vms.shipsight.in/", "permanent": true },
+    { "source": "/vms/:path*", "has": [{ "type": "host", "value": "www.shipsight.in" }], "destination": "https://vms.shipsight.in/vms/:path*", "permanent": true },
+    { "source": "/rec", "has": [{ "type": "host", "value": "www.shipsight.in" }], "destination": "https://vms.shipsight.in/rec", "permanent": true },
+    { "source": "/rec/:path*", "has": [{ "type": "host", "value": "www.shipsight.in" }], "destination": "https://vms.shipsight.in/rec/:path*", "permanent": true },
+    { "source": "/clips", "has": [{ "type": "host", "value": "www.shipsight.in" }], "destination": "https://vms.shipsight.in/clips", "permanent": true },
+    { "source": "/clips/:path*", "has": [{ "type": "host", "value": "www.shipsight.in" }], "destination": "https://vms.shipsight.in/clips/:path*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/" }
   ]
