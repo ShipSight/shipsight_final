@@ -114,6 +114,27 @@ const Clips = () => {
     }
   };
 
+  const deleteClip = async (clip: ClipRow) => {
+    setDeletingId(clip.clipId);
+    try {
+      const res = await fetch("/api/clips", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "delete", clipId: clip.clipId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok !== true) throw new Error(data?.error || "request_failed");
+      setClips((prev) => prev.filter((c) => c.clipId !== clip.clipId));
+      toast.success("Clip deleted");
+    } catch {
+      toast.error("Could not delete this clip.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const sessionExpired = error === "unauthenticated";
 
   return (
