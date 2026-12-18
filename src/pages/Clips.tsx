@@ -51,6 +51,8 @@ const Clips = () => {
   const [playing, setPlaying] = useState<{ clip: ClipRow; url: string } | null>(null);
   const [playError, setPlayError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ClipRow | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Debounce the search box so each keystroke does not hit the API.
   useEffect(() => {
