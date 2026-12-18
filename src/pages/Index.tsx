@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { RefreshCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { FolderOpen, LogOut } from "lucide-react";
+import { FolderOpen, LogOut, CloudUpload } from "lucide-react";
 import logoUrl from "../../logo.png";
 import { Button } from "@/components/ui/button";
 import { CameraPreview, CameraPreviewRef } from "@/components/CameraPreview";
