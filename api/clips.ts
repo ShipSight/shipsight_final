@@ -168,8 +168,10 @@ async function uploadUrl(email: string, body: any, cfg: { bucket: string; endpoi
   if (saved !== "OK") return res.status(503).json({ error: "storage_error" });
 
   const client = s3For(cfg);
+  // signableHeaders binds Content-Type into the signature, so the PUT must send the same type.
   const url = await getSignedUrl(client, new PutObjectCommand({ Bucket: cfg.bucket, Key: key, ContentType: contentType }), {
     expiresIn: PRESIGN_SECONDS,
+    signableHeaders: new Set(["content-type"]),
   });
   return res.status(200).json({ clipId, url });
 }
