@@ -328,6 +328,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const action = String(body.action || "");
     if (action === "upload-url") return await uploadUrl(email, body, cfg, res);
     if (action === "complete") return await complete(email, body, cfg, res);
+    if (action === "delete") return await remove(email, body, cfg, res);
     return res.status(400).json({ error: "unknown_action" });
   } catch (e: any) {
     console.error("clips handler failed", e?.name);
