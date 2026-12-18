@@ -18,10 +18,12 @@ const formatSize = (bytes: number) => {
 const formatDate = (ms: number) => (ms ? new Date(ms).toLocaleString() : "-");
 
 // Returns { error: "unauthenticated" } on 401 so the page can ask for a new login.
-async function apiGet(params: Record<string, string>): Promise<any> {
+type ApiReply = { clips?: ClipRow[]; url?: string; error?: string };
+
+async function apiGet(params: Record<string, string>): Promise<ApiReply> {
   const qs = new URLSearchParams(params).toString();
   const res = await fetch(`/api/clips?${qs}`, { credentials: "same-origin", cache: "no-store" });
-  const data = await res.json().catch(() => ({}));
+  const data: ApiReply = await res.json().catch(() => ({}));
   if (res.status === 401) throw new Error("unauthenticated");
   if (!res.ok) throw new Error(data?.error || "request_failed");
   return data;
@@ -75,8 +77,8 @@ const Clips = () => {
     try {
       const data = await apiGet({ play: clip.clipId });
       setPlaying({ clip, url: data.url });
-    } catch (e: any) {
-      setPlayError(e?.message === "unauthenticated" ? "Session expired. Log in again." : "Could not open this clip.");
+    } catch (e) {
+      setPlayError(e instanceof Error && e.message === "unauthenticated" ? "Session expired. Log in again." : "Could not open this clip.");
     } finally {
       setBusyId(null);
     }
@@ -219,14 +221,9 @@ const Clips = () => {
             <div className="space-y-4">
               <video key={playing.url} controls autoPlay src={playing.url} className="w-full rounded-2xl bg-black" />
               <div className="flex justify-end">
-                <a
-                  href={playing.url}
-                  download
-                  rel="noopener"
-                  className="inline-flex items-center h-10 px-4 rounded-2xl bg-white/10 border border-white/20 text-sm hover:bg-white/15"
-                >
+                <Button variant="glass-white" className="h-10 px-4" onClick={() => download(playing.clip)}>
                   <Download className="w-4 h-4 mr-2" /> Download
-                </a>
+                </Button>
               </div>
             </div>
           )}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LogOut, Camera, User, PackageCheck, PackageX, LifeBuoy, Phone, Mail, QrCode, Video, HardDrive, FileArchive, KeyRound } from "lucide-react";
+import { LogOut, Camera, User, PackageCheck, PackageX, LifeBuoy, Phone, Mail, QrCode, Video, HardDrive, FileArchive, KeyRound, CloudUpload } from "lucide-react";
 import logoUrl from "../../logo.png";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -180,6 +180,9 @@ const Dashboard = ({ onLogout }: DashboardProps) => {
             </div>
             <div className="mt-auto">
               <Button variant="glass-white" className="w-full h-12 px-6 text-base font-semibold hover:bg-[var(--glass-hover)]" onClick={() => navigate("/rec")}>Open VMS</Button>
+              <Button variant="glass-white" className="w-full h-12 px-6 text-base font-semibold hover:bg-[var(--glass-hover)] mt-3" onClick={() => navigate("/clips")}>
+                <CloudUpload className="w-4 h-4 mr-2" /> Cloud clips
+              </Button>
             </div>
           </div>
 

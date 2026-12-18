@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { Login } from "./pages/Login";
 import Dashboard from "@/pages/Dashboard";
+import Clips from "@/pages/Clips";
 import Landing from "@/pages/Landing";
 import Pricing from "@/pages/Pricing";
 import PaymentStatus from "@/pages/PaymentStatus";
@@ -142,6 +143,7 @@ const App = () => {
                 <Route path="/vms" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Login onLogin={handleLogin} />} />
                 <Route path="/rec" element={isAuthenticated ? <Index onLogout={handleLogout} /> : <Navigate to={authRedirect} replace />} />
                 <Route path="/dashboard" element={isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Navigate to={authRedirect} replace />} />
+                <Route path="/clips" element={isAuthenticated ? <Clips /> : <Navigate to={authRedirect} replace />} />
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/payment-status" element={<PaymentStatus />} />
                 <Route path="/about" element={<About />} />
