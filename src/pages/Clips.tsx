@@ -237,6 +237,15 @@ const Clips = () => {
                   >
                     <Download className="w-4 h-4" />
                   </Button>
+                  <Button
+                    variant="ghost"
+                    className="h-10 px-3"
+                    disabled={busyId === clip.clipId || deletingId === clip.clipId}
+                    onClick={() => setPendingDelete(clip)}
+                    aria-label="Delete clip"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </li>
               ))}
             </ul>
