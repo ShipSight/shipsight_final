@@ -215,6 +215,30 @@ async function complete(email: string, body: any, cfg: { bucket: string; endpoin
   return res.status(200).json({ clip: publicClip(updated) });
 }
 
+async function remove(email: string, body: any, cfg: { bucket: string; endpoint: string; region: string }, res: VercelResponse) {
+  const clipId = typeof body.clipId === "string" ? body.clipId : "";
+  if (!/^[a-f0-9]{16}$/.test(clipId)) return res.status(400).json({ error: "invalid_clip_id" });
+  const rec = await loadClip(clipId);
+  if (!rec || rec.email !== email) return res.status(404).json({ error: "not_found" });
+
+  const client = s3For(cfg);
+  try {
+    await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: rec.key }));
+  } catch (e: any) {
+    const notFound = e?.name === "NoSuchKey" || e?.name === "NotFound" || e?.$metadata?.httpStatusCode === 404;
+    if (!notFound) {
+      console.error("clips delete: object delete failed", e?.name);
+      return res.status(502).json({ error: "storage_error" });
+    }
+  }
+
+  const orderKey = `ss:clipidx:${email}:order:${rec.orderId.toLowerCase()}`;
+  await kv(["ZREM", `ss:clips:${email}`, clipId]);
+  await kv(["SREM", orderKey, clipId]);
+  await kv(["DEL", clipKey(clipId)]);
+  return res.status(200).json({ ok: true });
+}
+
 async function list(email: string, req: VercelRequest, res: VercelResponse) {
   const q = qs(req.query.q).trim();
   const limitRaw = parseInt(qs(req.query.limit), 10);
