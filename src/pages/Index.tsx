@@ -773,6 +773,15 @@ const Index = ({ onLogout }: IndexProps) => {
                 </Button>
                 <Button
                   variant="glass-white"
+                  className="gap-2"
+                  onClick={() => navigate("/clips")}
+                  aria-label="Cloud clips"
+                >
+                  <CloudUpload className="w-4 h-4" />
+                  <span className="hidden sm:inline">Cloud clips</span>
+                </Button>
+                <Button
+                  variant="glass-white"
                   onClick={handleFolderSelect}
                   className="gap-2"
                 >
