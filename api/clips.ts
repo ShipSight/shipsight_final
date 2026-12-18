@@ -216,7 +216,7 @@ async function complete(email: string, body: any, cfg: { bucket: string; endpoin
   return res.status(200).json({ clip: publicClip(updated) });
 }
 
-async function remove(email: string, body: any, cfg: { bucket: string; endpoint: string; region: string }, res: VercelResponse) {
+async function remove(email: string, body: { clipId?: unknown }, cfg: { bucket: string; endpoint: string; region: string }, res: VercelResponse) {
   const clipId = typeof body.clipId === "string" ? body.clipId : "";
   if (!/^[a-f0-9]{16}$/.test(clipId)) return res.status(400).json({ error: "invalid_clip_id" });
   const rec = await loadClip(clipId);
@@ -225,8 +225,9 @@ async function remove(email: string, body: any, cfg: { bucket: string; endpoint:
   const client = s3For(cfg);
   try {
     await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: rec.key }));
-  } catch (e: any) {
-    const notFound = e?.name === "NoSuchKey" || e?.name === "NotFound" || e?.$metadata?.httpStatusCode === 404;
+  } catch (e) {
+    const err = e as { name?: string; $metadata?: { httpStatusCode?: number } };
+    const notFound = err?.name === "NoSuchKey" || err?.name === "NotFound" || err?.$metadata?.httpStatusCode === 404;
     if (!notFound) {
       console.error("clips delete: object delete failed", e?.name);
       return res.status(502).json({ error: "storage_error" });
