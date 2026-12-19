@@ -181,7 +181,7 @@ clips/<emailHash>/<YYYY-MM>/<mode>/<AWB>_<clipId>.<mp4|webm>
 - `YYYY-MM` is the UTC month of the upload start.
 - `mode` is `forward` or `reverse`.
 
-The bucket is private. Playback and download use presigned URLs only.
+Playback and download go through presigned URLs that expire after 15 minutes. The bucket's access setting is configured outside the repo (unverified here).
 
 ### 6.4 Storage access
 
