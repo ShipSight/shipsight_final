@@ -21,8 +21,8 @@ For the full picture of how these fit together, read [docs/ARCHITECTURE.md](docs
 ## Stack
 
 - Vite 5, React 18, TypeScript, React Router 6
-- Tailwind CSS with shadcn/ui components (Radix primitives) in `src/components/ui/`
-- TanStack Query, react-hook-form and zod are installed; check usage before relying on them
+- Tailwind CSS with shadcn/ui components (Radix primitives) in `src/components/ui/`. Many of these components are installed but not used by the app.
+- TanStack Query is set up at the app root. The app does not run any queries through it today.
 - FFmpeg WASM (`@ffmpeg/ffmpeg`, core 0.12.10) for WebM to MP4 conversion in the browser
 - Vercel: static hosting for the Vite build, plus Node serverless functions in `api/`
 - Upstash Redis (through its REST API) for accounts, login rate limiting and the clip index
