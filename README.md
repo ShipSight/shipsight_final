@@ -47,7 +47,7 @@ npm run build      # Vite production build into dist/ (does not run tsc type che
 npm run preview    # serve dist/ locally
 ```
 
-`npm run dev` serves only the frontend. It does **not** serve the `api/` functions. Any call to `/api/*` (login, cloud clips, subscription checkout) will fail or return the SPA's HTML instead of JSON. Pages that do not call the API (the marketing pages, legal pages, the recorder UI) render normally.
+`npm run dev` serves only the frontend. It does **not** serve the `api/` functions. Under `npm run dev`, the public pages (landing, pricing, about, contact, legal) render. The VMS login page renders at `/vms` on localhost (the host is not `vms.`), but signing in calls `/api/auth`, which Vite does not serve, so login fails. The dashboard, the recorder (`/rec`) and cloud clips (`/clips`) need a signed-in session, so they need the API. Run them with `vercel dev` as described below.
 
 ### Run the API locally
 

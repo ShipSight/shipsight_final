@@ -17,7 +17,7 @@ Status as of 2026-12-19. Live status was checked against `origin/main` (head `30
 | "AWB" wording on the Cloud clips page | On the branch, not live | `cloud-storage` | `main` still says "order ID". |
 | SKU tagging | Planned | none | No code yet. |
 | Capture AWB and order ID as separate fields | Planned | none | Today only the AWB is stored (in the `orderId` field). |
-| Reverse photos ZIP export | Planned (fix or remove) | `src/pages/Index.tsx` helper, unused | Advertised on the dashboard; not wired up. |
+| Reverse photos ZIP export | Planned (fix or remove) | `src/pages/Index.tsx`, `src/pages/Dashboard.tsx`, `src/pages/Pricing.tsx` | Advertised on the dashboard and the pricing page; the helper has no caller. |
 | Store recording start and end time in the cloud record | Planned | none | Only the upload time is stored today. |
 | Payment webhook and account creation after payment | Planned | none | Nothing in the repo unlocks an account after payment. |
 | Suite of e-commerce modules on subdomains | Idea | none | No commitment. See below. |
@@ -44,7 +44,7 @@ These are on `main`, so they are live once `main` is deployed (`main` deploys to
 
 ## On the branch, not live
 
-`cloud-storage` is ahead of `main` by one commit (the dispute pack). The dispute pack adds:
+`cloud-storage` is ahead of `main` by the dispute pack commit and the documentation commits. The dispute pack adds:
 
 - a Dispute pack button on each row of the Cloud clips page;
 - a dialog with marketplace and issue choices, an optional order ID and notes, a video download, a four-frame evidence sheet (PNG) and editable claim text;
@@ -63,6 +63,7 @@ Feature level only. These are intentions, not dated commitments.
   - the `reverseImages` state it would use is filled during reverse capture, so the photos are in memory during a session;
   - `jszip` is listed in `package.json` but nothing in `src/` or `api/` imports it.
   The fix is to build the ZIP from `reverseImages` and call the helper, or to remove the dashboard claim.
+  The pricing page (`src/pages/Pricing.tsx`) also lists ZIP export of return photos as a feature. `src/pages/Index.tsx` has log-parsing code for a "ZIP saved:" message that nothing writes.
 - **Store recording time.** Today the cloud record keeps only `createdAt` (the start of the upload) and `uploadedAt`. The recording's own start time, end time and duration exist only in the local `session.xlsx`.
 - **Payment webhook and account creation.** After a subscription is confirmed, unlock or create the account. Needs an email step for account setup. There is no webhook route in `api/` yet.
 - **Suite of e-commerce modules (ideas, not commitments).** The idea is one ShipSight product with modules on their own subdomains. VMS is the live module. The others are ideas only:
@@ -89,9 +90,10 @@ Feature level only. These are intentions, not dated commitments.
 - **Username login works only for seed accounts.** Stored accounts sign in by email.
 - **Sessions cannot be revoked on the server.** Logout clears the cookie. A copied cookie stays valid until it expires (30 days).
 - **No payment webhook.** Checkout creates a subscription, but nothing unlocks an account after payment.
-- **Cloud upload not recorded as tested end to end.** The team's notes do not record a full upload, search and playback test with a real login.
+- **Upload queue is in memory only.** Queued and failed cloud uploads are lost if the tab is closed or reloaded, and a reload also ends the session. Locally saved files are not affected.
+- **Cloud upload end to end not verified here.** This documentation pass did not test upload, search and playback with a real login (unverified).
 - **Reverse photos are not uploaded.** They are saved only to the local folder.
-- **Reverse photos ZIP is not wired up.** See Planned.
+- **Reverse photos ZIP is not wired up.** The dashboard and the pricing page advertise it. See Planned.
 - **Public copy ahead of code.** Some public pages mention search and dispute help. Search is exact-match only, and the dispute pack is on the branch. Check the copy before each release.
 - **No automated tests.** The repo has no test script or test files.
 - **Large bundle.** `npm run build` warns that the main JavaScript chunk is over 500 kB. Code splitting is not done.

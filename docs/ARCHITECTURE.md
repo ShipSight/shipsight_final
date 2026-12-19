@@ -34,7 +34,7 @@ The `SEOUpdater` inside `src/App.tsx` sets the page title, description, keywords
 
 Twelve permanent redirects send old or direct links to the VMS host. For both `shipsight.in` and `www.shipsight.in`:
 
-- `/vms` and `/vms/*` go to `https://vms.shipsight.in/vms...`
+- `/vms/*` goes to `https://vms.shipsight.in/vms/...`, and `/vms` goes to `https://vms.shipsight.in/`.
 - `/rec` and `/rec/*` go to `https://vms.shipsight.in/rec...`
 - `/clips` and `/clips/*` go to `https://vms.shipsight.in/clips...`
 
@@ -62,7 +62,7 @@ Auth is server-side. The earlier design, with credentials checked in the browser
 
 - The cookie value is `base64url(JSON {e: email, x: expiry})` + `.` + an HMAC-SHA256 signature made with `SESSION_SECRET`.
 - Every protected call (`/api/auth` change-password, `/api/clips`) verifies the signature and the expiry. The email in the payload is then looked up.
-- Sessions are not stored on the server. Logout clears the cookie. An unexpired copy of the cookie stays valid until its expiry.
+- Sessions are stateless. Nothing is stored on the server, so there is no server-side revocation. Logout clears the cookie in the browser.
 
 ### 3.3 Reload behaviour
 
@@ -185,7 +185,7 @@ Playback and download go through presigned URLs that expire after 15 minutes. Th
 
 ### 6.4 Storage access
 
-- The B2 application key is limited to one bucket. It is used through the AWS SDK with `forcePathStyle: true` and checksums set to "when required", because browser PUTs to presigned URLs must not carry the SDK's default checksum parameters.
+- The B2 application key's scope is set outside the repo (unverified here). It is used through the AWS SDK with `forcePathStyle: true` and checksums set to "when required", because browser PUTs to presigned URLs must not carry the SDK's default checksum parameters.
 - Browser access to the bucket needs a CORS rule for the app's origins. That rule is set in Backblaze, not in the repo.
 
 ## 7. Retention and limits
@@ -201,7 +201,7 @@ Playback and download go through presigned URLs that expire after 15 minutes. Th
 
 | Limit | Value | Where |
 |---|---|---|
-| Clip size | 200 MB maximum | `api/clips.ts`, `src/lib/cloudUpload.ts`, dispute pack checks |
+| Clip size | 200 MB maximum | `api/clips.ts`, `src/lib/cloudUpload.ts` |
 | Presigned URL validity | 15 minutes | `api/clips.ts` |
 | Pending upload record | 1 hour | `api/clips.ts` |
 | Upload retries | 3 extra attempts (2 s, 8 s, 30 s) | `src/lib/cloudUpload.ts` |
