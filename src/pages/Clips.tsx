@@ -14,10 +14,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { ArrowLeft, Play, Download, Search, CloudOff, RefreshCw, Film, Trash2 } from "lucide-react";
+import { ArrowLeft, Play, Download, Search, CloudOff, RefreshCw, Film, Trash2, FileText } from "lucide-react";
 import logoUrl from "../../logo.png";
-
-type ClipRow = { clipId: string; orderId: string; mode: "forward" | "reverse"; size: number; uploadedAt: number };
+import { apiGet, type ClipRow } from "@/lib/clipsApi";
+import DisputePackDialog from "@/components/DisputePackDialog";
 
 const formatSize = (bytes: number) => {
   if (!Number.isFinite(bytes) || bytes <= 0) return "-";
@@ -27,18 +27,6 @@ const formatSize = (bytes: number) => {
 };
 
 const formatDate = (ms: number) => (ms ? new Date(ms).toLocaleString() : "-");
-
-// Returns { error: "unauthenticated" } on 401 so the page can ask for a new login.
-type ApiReply = { clips?: ClipRow[]; url?: string; error?: string };
-
-async function apiGet(params: Record<string, string>): Promise<ApiReply> {
-  const qs = new URLSearchParams(params).toString();
-  const res = await fetch(`/api/clips?${qs}`, { credentials: "same-origin", cache: "no-store" });
-  const data: ApiReply = await res.json().catch(() => ({}));
-  if (res.status === 401) throw new Error("unauthenticated");
-  if (!res.ok) throw new Error(data?.error || "request_failed");
-  return data;
-}
 
 const Clips = () => {
   const navigate = useNavigate();
@@ -53,6 +41,7 @@ const Clips = () => {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ClipRow | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [packClip, setPackClip] = useState<ClipRow | null>(null);
 
   // Debounce the search box so each keystroke does not hit the API.
   useEffect(() => {
@@ -150,7 +139,7 @@ const Clips = () => {
                 <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                   Cloud clips
                 </h1>
-                <p className="text-xs text-muted-foreground font-medium">Search uploaded recordings by order ID</p>
+                <p className="text-xs text-muted-foreground font-medium">Search uploaded recordings by AWB</p>
               </div>
             </div>
             <Button variant="glass-white" onClick={() => navigate("/dashboard")} className="h-11 px-6">
@@ -167,8 +156,8 @@ const Clips = () => {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Exact order ID, e.g. 100234"
-              aria-label="Search by order ID"
+              placeholder="Exact AWB, e.g. 100234"
+              aria-label="Search by AWB"
               className="h-12 pl-11 rounded-2xl bg-[var(--glass-light)] border-[var(--glass-border)]"
             />
           </div>
@@ -203,7 +192,7 @@ const Clips = () => {
                 <Film className="w-10 h-10 text-muted-foreground/40" />
               </div>
               <p className="text-sm text-muted-foreground">
-                {term ? `No clips found for order "${term}"` : "No cloud clips yet"}
+                {term ? `No clips found for AWB "${term}"` : "No cloud clips yet"}
               </p>
               <p className="text-xs text-muted-foreground/60 mt-1">
                 {term ? "Search is exact and case-insensitive" : "Clips appear here after they finish uploading"}
@@ -224,7 +213,7 @@ const Clips = () => {
                     className="h-10 px-4"
                     disabled={busyId === clip.clipId}
                     onClick={() => openPlayer(clip)}
-                    aria-label={`Play clip for order ${clip.orderId}`}
+                    aria-label={`Play clip for AWB ${clip.orderId}`}
                   >
                     <Play className="w-4 h-4 mr-2" /> Play
                   </Button>
@@ -233,9 +222,20 @@ const Clips = () => {
                     className="h-10 px-3"
                     disabled={busyId === clip.clipId}
                     onClick={() => download(clip)}
-                    aria-label={`Download clip for order ${clip.orderId}`}
+                    aria-label={`Download clip for AWB ${clip.orderId}`}
                   >
                     <Download className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="h-10 px-3"
+                    disabled={busyId === clip.clipId || deletingId === clip.clipId}
+                    onClick={() => setPackClip(clip)}
+                    aria-label={`Dispute pack for AWB ${clip.orderId}`}
+                    title="Dispute pack"
+                  >
+                    <FileText className="w-4 h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Dispute pack</span>
                   </Button>
                   <Button
                     variant="ghost"
@@ -253,11 +253,13 @@ const Clips = () => {
         </div>
       </main>
 
+      {packClip && <DisputePackDialog key={packClip.clipId} clip={packClip} onClose={() => setPackClip(null)} />}
+
       <Dialog open={!!playing} onOpenChange={(open) => { if (!open) setPlaying(null); }}>
         <DialogContent className="max-w-3xl bg-[var(--glass-medium)] backdrop-blur-2xl border border-[var(--glass-border)]">
           <DialogHeader>
             <DialogTitle>
-              Order {playing?.clip.orderId} · <span className="capitalize">{playing?.clip.mode}</span>
+              AWB {playing?.clip.orderId} · <span className="capitalize">{playing?.clip.mode}</span>
             </DialogTitle>
           </DialogHeader>
           {playing && (
@@ -278,7 +280,7 @@ const Clips = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this clip?</AlertDialogTitle>
             <AlertDialogDescription>
-              Order {pendingDelete?.orderId} will be permanently deleted from cloud storage. This cannot be undone.
+              AWB {pendingDelete?.orderId} will be permanently deleted from cloud storage. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
