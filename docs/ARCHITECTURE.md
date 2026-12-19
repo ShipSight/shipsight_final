@@ -7,7 +7,7 @@ For what is live versus planned, see [ROADMAP.md](ROADMAP.md).
 ## 1. Overview
 
 - One Vite and React single-page app in `src/`, built into `dist/` and hosted on Vercel.
-- Node serverless functions in `api/`: `auth.ts` (login and sessions), `clips.ts` (cloud clip storage) and `subscribe.ts` (checkout). Each file is self-contained on purpose. The `package.json` sets `"type": "module"`, and the authors found that shared relative imports between functions were fragile on Vercel.
+- Node serverless functions in `api/`: `api/auth.ts` (login and sessions), `api/clips.ts` (cloud clip storage) and `api/subscribe.ts` (checkout). Each file is self-contained on purpose. The `package.json` sets `"type": "module"`, and the authors found that shared relative imports between functions were fragile on Vercel.
 - Two hostnames serve the same build. `src/App.tsx` picks the page from `window.location.hostname`.
   - `shipsight.in`: public marketing site.
   - `vms.shipsight.in`: the login-protected VMS app.
@@ -28,7 +28,7 @@ For what is live versus planned, see [ROADMAP.md](ROADMAP.md).
 | `/terms`, `/privacy`, `/refund-policy`, `/delivery-policy` | Legal pages | Same |
 | anything else | 404 page | Same |
 
-The `SEOUpdater` inside `App.tsx` sets the page title, description, keywords and canonical URL per host. On the VMS host, every path other than `/` is marked `noindex, nofollow`.
+The `SEOUpdater` inside `src/App.tsx` sets the page title, description, keywords and canonical URL per host. On the VMS host, every path other than `/` is marked `noindex, nofollow`.
 
 ### 2.2 Host redirects (`vercel.json`)
 
@@ -48,7 +48,7 @@ A catch-all rewrite sends every other path to `/`, so the SPA handles client-sid
 
 ## 3. Authentication and accounts
 
-Auth is server-side. The earlier design, with credentials checked in the browser, is gone. The stale root `summary.md` described it and has been removed.
+Auth is server-side. The earlier design, with credentials checked in the browser, is gone. An older root-level summary document described that design; it has been removed.
 
 ### 3.1 Login
 
@@ -77,7 +77,7 @@ Auth is server-side. The earlier design, with credentials checked in the browser
 ### 3.5 Forced password change
 
 - A stored record with `mustChange: true` makes login return the flag.
-- `Dashboard.tsx` then opens a password dialog that cannot be closed (no close button, Escape or outside click). The user can only change the password or log out.
+- `src/pages/Dashboard.tsx` then opens a password dialog that cannot be closed (no close button, Escape or outside click). The user can only change the password or log out.
 - `POST /api/auth {action: "change-password", oldPassword, newPassword}` needs a valid session and the correct old password. The new password must be 8 to 200 characters and different from the old one. It is stored with a new salt and 210,000 PBKDF2 iterations, and `mustChange` is cleared.
 - Setting the flag is a manual step on the stored record. The repo has no admin screen for it.
 
@@ -201,17 +201,17 @@ Playback and download go through presigned URLs that expire after 15 minutes. Th
 
 | Limit | Value | Where |
 |---|---|---|
-| Clip size | 200 MB maximum | `api/clips.ts`, `cloudUpload.ts`, dispute pack checks |
+| Clip size | 200 MB maximum | `api/clips.ts`, `src/lib/cloudUpload.ts`, dispute pack checks |
 | Presigned URL validity | 15 minutes | `api/clips.ts` |
 | Pending upload record | 1 hour | `api/clips.ts` |
-| Upload retries | 3 extra attempts (2 s, 8 s, 30 s) | `cloudUpload.ts` |
+| Upload retries | 3 extra attempts (2 s, 8 s, 30 s) | `src/lib/cloudUpload.ts` |
 | Clip list size | 50 default, 100 maximum | `api/clips.ts` |
 | AWB format | letters, digits, `.`, `_`, `-`; 1 to 120 characters | `api/clips.ts` |
 | Login attempts | 20 per IP per 15 minutes | `api/auth.ts` |
 | Session length | 30 days | `api/auth.ts` |
 | Password length | 8 to 200 characters | `api/auth.ts` |
-| Recording bitrate | 3 Mbps target | `RecordingControls.tsx` |
-| Order ID / notes length in dispute pack | 40 / 300 characters | `DisputePackDialog.tsx` |
+| Recording bitrate | 3 Mbps target | `src/components/RecordingControls.tsx` |
+| Order ID / notes length in dispute pack | 40 / 300 characters | `src/components/DisputePackDialog.tsx` |
 
 ## 8. Dispute pack (on `cloud-storage`, not on main)
 

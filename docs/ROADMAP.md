@@ -17,7 +17,7 @@ Status as of 2026-12-19. Live status was checked against `origin/main` (head `30
 | "AWB" wording on the Cloud clips page | On the branch, not live | `cloud-storage` | `main` still says "order ID". |
 | SKU tagging | Planned | none | No code yet. |
 | Capture AWB and order ID as separate fields | Planned | none | Today only the AWB is stored (in the `orderId` field). |
-| Reverse photos ZIP export | Planned (fix or remove) | `Index.tsx` helper, unused | Advertised on the dashboard; not wired up. |
+| Reverse photos ZIP export | Planned (fix or remove) | `src/pages/Index.tsx` helper, unused | Advertised on the dashboard; not wired up. |
 | Store recording start and end time in the cloud record | Planned | none | Only the upload time is stored today. |
 | Payment webhook and account creation after payment | Planned | none | Nothing in the repo unlocks an account after payment. |
 | Suite of e-commerce modules on subdomains | Idea | none | No commitment. See below. |
