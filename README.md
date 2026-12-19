@@ -43,7 +43,7 @@ For the full picture of how these fit together, read [docs/ARCHITECTURE.md](docs
 ```sh
 npm ci
 npm run dev        # Vite dev server on http://localhost:8080
-npm run build      # type-free production build into dist/
+npm run build      # Vite production build into dist/ (does not run tsc type checks)
 npm run preview    # serve dist/ locally
 ```
 
